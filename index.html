@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>天竺鼠小宇宙 | 照護指南與每日萌知識</title>
+  <style>
+    :root {
+      --bg: #fdf8f2;
+      --card: #ffffff;
+      --primary: #d97706;
+      --primary-light: #fef3c7;
+      --text: #3f2e21;
+      --muted: #786658;
+      --green: #15803d;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: "Noto Sans TC", system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      text-align: center;
+      padding: 2.5rem 1rem;
+    }
+    header h1 { margin: 0 0 0.5rem; font-size: 2rem; }
+    .container { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 14px rgba(63, 46, 33, 0.08);
+    }
+    h2 { margin-top: 0; color: var(--primary); font-size: 1.35rem; }
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+    button {
+      border: none;
+      background: var(--primary-light);
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    button:hover { background: var(--primary); color: white; }
+    .sound-result {
+      background: #faf5ef;
+      padding: 1rem;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid #e5d5c5;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .food-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.8rem; }
+    .food-item {
+      padding: 0.8rem;
+      border-radius: 10px;
+      background: #faf5ef;
+      border: 1px solid #eee0d1;
+    }
+    .safe { color: var(--green); font-weight: bold; }
+    .danger { color: var(--red); font-weight: bold; }
+    footer { text-align: center; color: var(--muted); font-size: 0.9rem; padding-bottom: 2rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🐹 天竺鼠小宇宙</h1>
+  <p>認識天竺鼠的語言、飲食安全與每日自動更新冷知識</p>
+</header>
+
+<div class="container">
+  <!-- 區塊 1：GitHub Actions 自動更新區塊 -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <h2 style="margin:0;">📅 今日天竺鼠冷知識（每日自動更新）</h2>
+      <span class="badge" id="update-badge">載入更新狀態中...</span>
+    </div>
+    <p id="daily-tip" style="font-size:1.1rem; margin:1rem 0;">正在讀取最新資料...</p>
+    <p style="color:var(--muted); font-size:0.9rem; margin:0;">
+      🌟 今日推薦品種：<strong id="featured-breed">-</strong> ｜ 系統累計自動更新次數：<strong id="update-count">-</strong> 次
+    </p>
+  </div>
+
+  <!-- 區塊 2：天竺鼠叫聲翻譯機 -->
+  <div class="card">
+    <h2>🔊 天竺鼠叫聲翻譯機</h2>
+    <p>點擊下方天竺鼠常發出的聲音，看看牠想表達什麼：</p>
+    <div class="btn-group">
+      <button onclick="showSound('wheek')">Wheek! Wheek!（高音尖叫）</button>
+      <button onclick="showSound('purr')">Purr...（低沉呼嚕聲）</button>
+      <button onclick="showSound('chatter')">Teeth Chattering（咔咔磨牙聲）</button>
+      <button onclick="showSound('rumble')">Rumble（低頻震動聲）</button>
+    </div>
+    <div class="sound-result" id="sound-output">
+      👆 請點擊上方按鈕查看叫聲含義！
+    </div>
+  </div>
+
+  <!-- 區塊 3：天竺鼠飲食安全查詢 -->
+  <div class="card">
+    <h2>🥬 這個天竺鼠能吃嗎？</h2>
+    <input type="text" id="food-search" placeholder="輸入食物名稱搜尋（例如：甜椒、紅蘿蔔、巧克力、洋蔥...）" onkeyup="filterFood()" />
+    <div class="food-list" id="food-list"></div>
+  </div>
+
+  <!-- 區塊 4：每日餵食量計算機 -->
+  <div class="card">
+    <h2>⚖️ 每日飼料與飲水計算機</h2>
+    <label for="weight">輸入天竺鼠體重（公克 g）：</label>
+    <input type="number" id="weight" placeholder="例如：900" oninput="calcDiet()" />
+    <div id="diet-result" class="sound-result">請輸入體重（成鼠約 700g ~ 1200g），系統將自動計算每日建議量。</div>
+  </div>
+</div>
+
+<footer>
+  由 AI 輔助建置 ｜ 部署於 GitHub Pages 並透過 GitHub Actions 每日自動更新
+</footer>
+
+<script>
+  // 1. 讀取 data.json（由 GitHub Actions 每日自動更新）
+  fetch('./data.json?t=' + new Date().getTime())
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('daily-tip').textContent = data.daily_tip;
+      document.getElementById('featured-breed').textContent = data.featured_breed;
+      document.getElementById('update-count').textContent = data.update_count;
+      document.getElementById('update-badge').textContent = '最後自動更新：' + data.last_updated;
+    })
+    .catch(() => {
+      document.getElementById('daily-tip').textContent = '天竺鼠每天需要無限量供應提摩西牧草來幫助磨牙與腸胃蠕動！';
+    });
+
+  // 2. 叫聲翻譯機資料
+  const sounds = {
+    wheek: '【超級興奮／討食中】通常在聽到開冰箱、塑膠袋聲音或看到主人走近時發出，意思是：「快給我好吃的蔬菜！」',
+    purr: '【放鬆與享受】聲音低沉平穩，代表牠現在非常舒服、有安全感（如果聲音短促且身體僵硬則可能是緊張）。',
+    chatter: '【生氣或警告】快速敲擊牙齒發出咔咔聲，代表牠很不爽或感到威脅，這時請先讓牠冷靜一下。',
+    rumble: '【求偶或宣示主權】常伴隨左右扭動屁股（Rumblestrutting），是公鼠或強勢個體展現魅力與地位的行為。'
+  };
+  function showSound(key) {
+    document.getElementById('sound-output').textContent = sounds[key];
+  }
+
+  // 3. 食物資料庫
+  const foods = [
+    { name: '提摩西牧草', status: 'safe', desc: '主食，需 24 小時無限量供應' },
+    { name: '紅／黃甜椒', status: 'safe', desc: '富含維生素 C，每天可餵食一小塊' },
+    { name: '小黃瓜', status: 'safe', desc: '水分多，適合夏天適量補充' },
+    { name: '紅蘿蔔', status: 'safe', desc: '糖分較高，每週 1～2 次當作點心即可' },
+    { name: '巧克力／咖啡', status: 'danger', desc: '含有可可鹼與咖啡因，具致命毒性' },
+    { name: '洋蔥／大蒜／蔥', status: 'danger', desc: '會破壞紅血球導致溶血性貧血，嚴禁餵食' },
+    { name: '馬鈴薯（尤其發芽）', status: 'danger', desc: '含有龍葵鹼毒素，絕對不可餵食' },
+    { name: '乳製品／肉類', status: 'danger', desc: '天竺鼠是純草食性動物，無法消化乳糖與動物性蛋白' }
+  ];
+
+  function renderFoods(list) {
+    const container = document.getElementById('food-list');
+    container.innerHTML = list.map(f => `
+      <div class="food-item">
+        <div><strong>${f.name}</strong></div>
+        <div class="${f.status}">${f.status === 'safe' ? '✅ 可以吃' : '❌ 禁止餵食'}</div>
+        <small>${f.desc}</small>
+      </div>
+    `).join('');
+  }
+  function filterFood() {
+    const q = document.getElementById('food-search').value.trim();
+    renderFoods(foods.filter(f => f.name.includes(q) || f.desc.includes(q)));
+  }
+  renderFoods(foods);
+
+  // 4. 餵食計算機
+  function calcDiet() {
+    const w = parseFloat(document.getElementById('weight').value);
+    const box = document.getElementById('diet-result');
+    if (!w || w <= 0) {
+      box.textContent = '請輸入正確的體重數字。';
+      return;
+    }
+    const pellets = Math.round(w * 0.02); // 約體重 2% 飼料
+    const veggies = Math.round(w * 0.1);  // 約體重 10% 新鮮蔬菜
+    const water = Math.round(w * 0.1);    // 約 100ml / kg
+    box.innerHTML = `
+      體重 <strong>${w}g</strong> 的每日建議攝取量：<br>
+      🌾 <strong>牧草：</strong>無限量供應（佔飲食 80% 以上）<br>
+      🥣 <strong>專用飼料：</strong>約 <strong>${pellets} g</strong><br>
+      🥬 <strong>新鮮蔬菜：</strong>約 <strong>${veggies} g</strong><br>
+      💧 <strong>乾淨飲水：</strong>約 <strong>${water} ml</strong>（視環境溫度調整）
+    `;
+  }
+</script>
+</body>
+</html>
